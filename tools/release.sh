@@ -1,21 +1,24 @@
 #!/bin/sh
-# Build the add-ons from the release branch of their forks and the skins from
-# the main branch of the skin repository, add them to the repository, then
+# Build the add-ons from the release branch of their forks, the skins from the
+# main branch of the skin repository and the font add-ons from the main branch
+# of the font repository, add them to the repository, then
 # commit and tag each released add-on in its source repository (annotated, with
 # what changed). Pushing the commit and the tags is left to you.
 #
 #   tools/release.sh [jellyfin] [jellycon] [nightcity] [confuse] [tmdbhelper] [pkc] [pkcmovies] [pkctvshows]
-#                                                                                     (default: all)
+#                    [fonts]                                                          (default: all)
 #
 # Each name builds only that add-on: nightcity and confuse share a source but are
 # released on their own. Without a name confuse is part of all as soon as the branch
-# of the skin has skins/confuse.
+# of the skin has skins/confuse, and fonts as soon as the font repository is there.
+# fonts builds the three font add-ons of Nightcity (resource.font.nightcity.jp, .sc
+# and .tc), which share their source and version.
 #
 # The sources are expected next to this repository, override with
 # JELLYFIN_KODI=/path, JELLYCON=/path, NIGHTCITY=/path, TMDBHELPER=/path, PKC=/path,
-# PKC_MOVIES=/path and PKC_TVSHOWS=/path.
+# PKC_MOVIES=/path, PKC_TVSHOWS=/path and FONTS=/path.
 # BRANCH picks another branch of the forks, NIGHTCITY_BRANCH another one of
-# the skin.
+# the skin, FONTS_BRANCH another one of the fonts.
 # Needs git, tar and Docker; the Python part runs in a container.
 set -eu
 
@@ -27,8 +30,10 @@ TMDBHELPER=${TMDBHELPER:-$ROOT/../plugin-video-themoviedb-helper}
 PKC=${PKC:-$ROOT/../plexkodiconnect}
 PKC_MOVIES=${PKC_MOVIES:-$ROOT/../plugin-video-plexkodiconnect-movies}
 PKC_TVSHOWS=${PKC_TVSHOWS:-$ROOT/../plugin-video-plexkodiconnect-tvshows}
+FONTS=${FONTS:-$ROOT/../kodi-font-nightcity}
 BRANCH=${BRANCH:-release}
 NIGHTCITY_BRANCH=${NIGHTCITY_BRANCH:-main}
+FONTS_BRANCH=${FONTS_BRANCH:-main}
 IMAGE=kodi-repo-build
 # Not .build or venv: the build.py of the add-ons skip folders with these names
 BUILD=$ROOT/_release
@@ -43,6 +48,9 @@ if [ $# -eq 0 ]; then
     set -- jellyfin jellycon nightcity tmdbhelper pkc pkcmovies pkctvshows
     if git -C "$NIGHTCITY" cat-file -e "$NIGHTCITY_BRANCH:$CONFUSE_ADDON" 2>/dev/null; then
         set -- "$@" confuse
+    fi
+    if git -C "$FONTS" rev-parse --verify --quiet "$FONTS_BRANCH^{commit}" >/dev/null 2>&1; then
+        set -- "$@" fonts
     fi
 fi
 
@@ -63,7 +71,8 @@ for name in "$@"; do
         pkc) source=$PKC branch=$BRANCH id=plugin.video.plexkodiconnect exclude=$PKC_EXCLUDE ;;
         pkcmovies) source=$PKC_MOVIES branch=$BRANCH id=plugin.video.plexkodiconnect.movies exclude=$PKC_HELPER_EXCLUDE ;;
         pkctvshows) source=$PKC_TVSHOWS branch=$BRANCH id=plugin.video.plexkodiconnect.tvshows exclude=$PKC_HELPER_EXCLUDE ;;
-        *) echo "unknown add-on: $name (jellyfin, jellycon, nightcity, confuse, tmdbhelper, pkc, pkcmovies or pkctvshows)" >&2; exit 1 ;;
+        fonts) source=$FONTS branch=$FONTS_BRANCH ;;
+        *) echo "unknown add-on: $name (jellyfin, jellycon, nightcity, confuse, tmdbhelper, pkc, pkcmovies, pkctvshows or fonts)" >&2; exit 1 ;;
     esac
     commit=$(git -C "$source" rev-parse --verify --quiet "$branch^{commit}") || {
         echo "$source: no branch $branch" >&2
@@ -88,6 +97,12 @@ for name in "$@"; do
     esac
     mkdir "$BUILD/$name"
     git -C "$source" archive "$commit" | tar -x -C "$BUILD/$name"
+    # the fonts the build starts from: its download cache, if the source has one (the build
+    # checks each file against its pinned checksum and downloads what is missing)
+    if [ "$name" = fonts ] && [ -d "$source/_build/sources" ]; then
+        mkdir -p "$BUILD/fonts/_build"
+        cp -R "$source/_build/sources" "$BUILD/fonts/_build/"
+    fi
 done
 
 # The build runs as the user, so its files are the user's. Rootless Podman (also behind a docker
@@ -108,6 +123,9 @@ docker run --rm $run_as -v "$ROOT:/repo$mount" -w /repo "$IMAGE" sh -ec '
         elif [ "$dir" = _release/confuse/ ]; then
             # the overlay of the skin: tools/build.py --skin NAME OUT_DIR
             python "$dir/tools/build.py" --skin confuse _release/out >/dev/null
+        elif [ "$dir" = _release/fonts/ ]; then
+            # the font add-ons, one per region: tools/build.py OUT_DIR (takes a while)
+            python "$dir/tools/build.py" _release/out >/dev/null
         else
             # the skin: tools/build.py OUT_DIR
             python "$dir/tools/build.py" _release/out >/dev/null
@@ -136,9 +154,14 @@ git -C "$ROOT" log -1 --format='Committed %h: %s'
 # helper add-ons the news of the version in addon.xml as it is, headings included; for TMDb Helper, which
 # has no changelog of its own, the subjects of the fork's own commits since its previous
 # release tag (all of them for the first), without upstream's (from upstream/nexus) and the
-# release commits
-notes() { # name source commit
-    if [ "$1" = tmdbhelper ]; then
+# release commits; for the fonts, which have no changelog either, the subjects of the commits
+# since the region's previous release tag (all of them for the first), without their type
+notes() { # name source commit [tag prefix]
+    if [ "$1" = fonts ]; then
+        before=$(git -C "$2" describe --tags --match "$4v*" --abbrev=0 "$3^" 2>/dev/null || true)
+        git -C "$2" log --no-merges --reverse --format=%s "$3" ${before:+--not "$before"} |
+            sed 's/^[a-z]*\(([^)]*)\)\{0,1\}!\{0,1\}: //' | sed 's/^/- /'
+    elif [ "$1" = tmdbhelper ]; then
         # upstream does not tag every release (6.21.1 to 6.21.3 were not): where the fork leaves
         # upstream's branch, else its last tag
         base=$(git -C "$2" merge-base "$3" upstream/nexus 2>/dev/null ||
@@ -171,7 +194,8 @@ notes() { # name source commit
 # Tag every released add-on in its source repository at the commit it was built from, annotated
 # with what changed: v<version>, without the epoch and the +py3 of the forks (1:1.0.2-5+py3 ->
 # v1.0.2-5), so a fork's tag never takes the name of an upstream one (v1.0.2). Confuse shares its
-# source repository with Nightcity, so its tags are confuse-v<version>
+# source repository with Nightcity, so its tags are confuse-v<version>; the font add-ons share
+# theirs, so theirs are <region>-v<version> (jp-v0.1.0)
 echo "$added" | while read -r id version; do
     case $id in
         plugin.video.jellyfin) name=jellyfin ;;
@@ -182,12 +206,16 @@ echo "$added" | while read -r id version; do
         plugin.video.plexkodiconnect) name=pkc ;;
         plugin.video.plexkodiconnect.movies) name=pkcmovies ;;
         plugin.video.plexkodiconnect.tvshows) name=pkctvshows ;;
+        resource.font.nightcity.*) name=fonts ;;
         *) continue ;;
     esac
     set -- $(echo "$sources" | grep "^$name ")
     source=$2 commit=$3
     tag=v$(echo "$version" | sed 's/^[0-9]*://; s/+py3$//')
-    [ "$name" != confuse ] || tag=confuse-$tag
+    prefix=
+    [ "$name" != confuse ] || prefix=confuse-
+    [ "$name" != fonts ] || prefix=${id##*.}-
+    tag=$prefix$tag
     if git -C "$source" rev-parse --verify --quiet "refs/tags/$tag" >/dev/null; then
         echo "warning: $source already has tag $tag, left as it is" >&2
         continue
@@ -197,7 +225,7 @@ echo "$added" | while read -r id version; do
         tag -a "$tag" -F - "$commit" <<EOF
 Release $id $version
 
-$(notes "$name" "$source" "$commit")
+$(notes "$name" "$source" "$commit" "$prefix")
 EOF
     echo "Tagged $name $tag at $(git -C "$source" rev-parse --short "$commit"): git -C $source push origin $tag"
 done

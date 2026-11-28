@@ -14,6 +14,11 @@ Helper build they are made for.
 |---|---|---|
 | Nightcity | `skin.nightcity` | https://github.com/twiebe/kodi-skin-nightcity (branch `main`) |
 | Confuse | `skin.confuse` | https://github.com/twiebe/kodi-skin-nightcity (branch `main`, `skins/confuse`) |
+| Nightcity fonts for all languages | `resource.font.nightcity.jp`, `.sc`, `.tc` | https://github.com/twiebe/kodi-font-nightcity (branch `main`) |
+
+The font add-ons let Nightcity show text in scripts its own fonts lack, such
+as Chinese, Japanese and Korean. There is one per form of the Chinese
+characters; the skin settings offer to install the one picked.
 
 ## Maintained forks
 
