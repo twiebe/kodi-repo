@@ -1009,46 +1009,46 @@ version 2.0.1
       <path>repository.twiebe/repository.twiebe-1.0.1.zip</path>
     </extension>
   </addon>
-  <addon id="resource.font.nightcity.jp" name="Nightcity fonts for all languages (Japanese)" version="0.1.1" provider-name="twiebe">
+  <addon id="resource.font.nightcity.jp" name="Nightcity fonts for all languages (Japanese)" version="0.1.2" provider-name="twiebe">
     <requires>
       <import addon="kodi.resource" version="1.0.0" />
     </requires>
     <extension point="kodi.resource.font" />
     <extension point="xbmc.addon.metadata">
       <summary lang="en_GB">Fonts for all languages for Nightcity, Japanese forms</summary>
-      <description lang="en_GB">The fonts of the Nightcity skin with the scripts they lack added, such as Chinese, Japanese, Korean and rarer Cyrillic letters; Latin text looks as in the skin's own fonts. Chinese characters have Japanese forms. Turn it on in the skin settings: Fonts for all languages. Built from Rajdhani, Share Tech Mono, Tektur, M PLUS 1, IBM Plex Sans KR and Noto Sans CJK; under the SIL Open Font License 1.1.</description>
+      <description lang="en_GB">The fonts of the Nightcity skin with the scripts they lack added, such as Chinese, Japanese, Korean and rarer Cyrillic letters; Latin text looks as in the skin's own fonts. Chinese characters have Japanese forms. Turn it on in the skin settings: Fonts for all languages. Built from Rajdhani, Share Tech Mono, Noto Sans, Tektur, M PLUS 1, IBM Plex Sans KR and Noto Sans CJK; under the SIL Open Font License 1.1.</description>
       <platform>all</platform>
       <license>OFL-1.1</license>
       <source>https://github.com/twiebe/kodi-font-nightcity</source>
-      <path>resource.font.nightcity.jp/resource.font.nightcity.jp-0.1.1.zip</path>
+      <path>resource.font.nightcity.jp/resource.font.nightcity.jp-0.1.2.zip</path>
     </extension>
   </addon>
-  <addon id="resource.font.nightcity.sc" name="Nightcity fonts for all languages (Simplified Chinese)" version="0.1.1" provider-name="twiebe">
+  <addon id="resource.font.nightcity.sc" name="Nightcity fonts for all languages (Simplified Chinese)" version="0.1.2" provider-name="twiebe">
     <requires>
       <import addon="kodi.resource" version="1.0.0" />
     </requires>
     <extension point="kodi.resource.font" />
     <extension point="xbmc.addon.metadata">
       <summary lang="en_GB">Fonts for all languages for Nightcity, Simplified Chinese</summary>
-      <description lang="en_GB">The fonts of the Nightcity skin with the scripts they lack added, such as Chinese, Japanese, Korean and rarer Cyrillic letters; Latin text looks as in the skin's own fonts. Chinese characters have Simplified Chinese forms. Turn it on in the skin settings: Fonts for all languages. Built from Rajdhani, Share Tech Mono, Tektur, M PLUS 1, IBM Plex Sans KR and Noto Sans CJK; under the SIL Open Font License 1.1.</description>
+      <description lang="en_GB">The fonts of the Nightcity skin with the scripts they lack added, such as Chinese, Japanese, Korean and rarer Cyrillic letters; Latin text looks as in the skin's own fonts. Chinese characters have Simplified Chinese forms. Turn it on in the skin settings: Fonts for all languages. Built from Rajdhani, Share Tech Mono, Noto Sans, Tektur, M PLUS 1, IBM Plex Sans KR and Noto Sans CJK; under the SIL Open Font License 1.1.</description>
       <platform>all</platform>
       <license>OFL-1.1</license>
       <source>https://github.com/twiebe/kodi-font-nightcity</source>
-      <path>resource.font.nightcity.sc/resource.font.nightcity.sc-0.1.1.zip</path>
+      <path>resource.font.nightcity.sc/resource.font.nightcity.sc-0.1.2.zip</path>
     </extension>
   </addon>
-  <addon id="resource.font.nightcity.tc" name="Nightcity fonts for all languages (Traditional Chinese)" version="0.1.1" provider-name="twiebe">
+  <addon id="resource.font.nightcity.tc" name="Nightcity fonts for all languages (Traditional Chinese)" version="0.1.2" provider-name="twiebe">
     <requires>
       <import addon="kodi.resource" version="1.0.0" />
     </requires>
     <extension point="kodi.resource.font" />
     <extension point="xbmc.addon.metadata">
       <summary lang="en_GB">Fonts for all languages for Nightcity, Traditional Chinese</summary>
-      <description lang="en_GB">The fonts of the Nightcity skin with the scripts they lack added, such as Chinese, Japanese, Korean and rarer Cyrillic letters; Latin text looks as in the skin's own fonts. Chinese characters have Traditional Chinese forms. Turn it on in the skin settings: Fonts for all languages. Built from Rajdhani, Share Tech Mono, Tektur, M PLUS 1, IBM Plex Sans KR and Noto Sans CJK; under the SIL Open Font License 1.1.</description>
+      <description lang="en_GB">The fonts of the Nightcity skin with the scripts they lack added, such as Chinese, Japanese, Korean and rarer Cyrillic letters; Latin text looks as in the skin's own fonts. Chinese characters have Traditional Chinese forms. Turn it on in the skin settings: Fonts for all languages. Built from Rajdhani, Share Tech Mono, Noto Sans, Tektur, M PLUS 1, IBM Plex Sans KR and Noto Sans CJK; under the SIL Open Font License 1.1.</description>
       <platform>all</platform>
       <license>OFL-1.1</license>
       <source>https://github.com/twiebe/kodi-font-nightcity</source>
-      <path>resource.font.nightcity.tc/resource.font.nightcity.tc-0.1.1.zip</path>
+      <path>resource.font.nightcity.tc/resource.font.nightcity.tc-0.1.2.zip</path>
     </extension>
   </addon>
   <addon id="skin.confuse" name="Confuse" version="0.1.17" provider-name="twiebe">
