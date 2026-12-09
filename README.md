@@ -1,9 +1,9 @@
 # Kodi repository by Thomas Wiebe
 
 The official home of the **Nightcity** and **Confuse** skins, the **Jellybear**
-add-on for Jellyfin, and of
-maintained forks of great add-ons that get some additional love: tuned for
-usability, performance and stability, and kept up with upstream releases.
+add-on for Jellyfin, and of maintained forks of great add-ons that get some
+additional love: tuned for usability, performance and stability, and kept up
+with upstream releases.
 
 <p align="center"><a href="https://github.com/sponsors/twiebe"><img src="https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub"></a> <a href="https://ko-fi.com/thomaswiebe"><img src="https://img.shields.io/badge/Support-Ko--fi-ff5e5b?logo=kofi&logoColor=white" alt="Support on Ko-fi"></a></p>
 
