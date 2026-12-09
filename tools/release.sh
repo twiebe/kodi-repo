@@ -155,7 +155,7 @@ git -C "$ROOT" commit -q -m "Release $(echo "$added" | paste -sd ',' - | sed 's/
 git -C "$ROOT" log -1 --format='Committed %h: %s'
 
 # What changed in a release, one "- " line each: a skin's news of the version (its addon.xml,
-# one line per sentence); for a Jellyfin fork the changelog lines of release.yaml that its
+# one line per paragraph); for a Jellyfin fork the changelog lines of release.yaml that its
 # previous release tag did not have yet (all of them for the first); for PlexKodiConnect and its
 # helper add-ons the news of the version in addon.xml as it is, headings included; for Jellybear
 # the lines of its news (it holds only the version's); for TMDb Helper, which
@@ -191,7 +191,7 @@ notes() { # name source commit [tag prefix]
         git -C "$2" show "$3:$addon_xml" | tr '\n' ' ' | sed -n 's/.*<news>\([^<]*\)<\/news>.*/\1/p' |
             sed 's/\[CR\]/\n/g' |
             awk 'NR == 1 { sub(/^ *[0-9][0-9.]* - /, ""); print; next } /^ *[0-9][0-9.]* - / { exit } { print }' |
-            sed 's/\. /.\n/g' | sed 's/^ *//; /^$/d; s/^/- /' | sed 's/&lt;/</g; s/&gt;/>/g; s/&amp;/\&/g'
+            sed 's/^ *//; /^$/d; s/^/- /' | sed 's/&lt;/</g; s/&gt;/>/g; s/&amp;/\&/g'
     else
         before=$(git -C "$2" describe --tags --match 'v*-*' --abbrev=0 "$3^" 2>/dev/null || true)
         git -C "$2" show "$3:release.yaml" | sed -n 's/^  + //p' | while read -r line; do
