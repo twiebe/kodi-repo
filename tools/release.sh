@@ -1,12 +1,12 @@
 #!/bin/sh
 # Build the add-ons from the release branch of their forks, the skins from the
-# main branch of the skin repository and the font add-ons from the main branch
-# of the font repository, add them to the repository, then
+# main branch of the skin repository, the font add-ons from the main branch
+# of the font repository and Jellybear from its main branch, add them to the repository, then
 # commit and tag each released add-on in its source repository (annotated, with
 # what changed). Pushing the commit and the tags is left to you.
 #
 #   tools/release.sh [jellyfin] [jellycon] [nightcity] [confuse] [tmdbhelper] [pkc] [pkcmovies] [pkctvshows]
-#                    [fonts]                                                          (default: all)
+#                    [fonts] [jellybear]                                              (default: all)
 #
 # Each name builds only that add-on: nightcity and confuse share a source but are
 # released on their own. Without a name confuse is part of all as soon as the branch
@@ -16,9 +16,9 @@
 #
 # The sources are expected next to this repository, override with
 # JELLYFIN_KODI=/path, JELLYCON=/path, NIGHTCITY=/path, TMDBHELPER=/path, PKC=/path,
-# PKC_MOVIES=/path, PKC_TVSHOWS=/path and FONTS=/path.
+# PKC_MOVIES=/path, PKC_TVSHOWS=/path, FONTS=/path and JELLYBEAR=/path.
 # BRANCH picks another branch of the forks, NIGHTCITY_BRANCH another one of
-# the skin, FONTS_BRANCH another one of the fonts.
+# the skin, FONTS_BRANCH another one of the fonts, JELLYBEAR_BRANCH another one of Jellybear.
 # Needs git, tar and Docker; the Python part runs in a container.
 set -eu
 
@@ -31,9 +31,11 @@ PKC=${PKC:-$ROOT/../plexkodiconnect}
 PKC_MOVIES=${PKC_MOVIES:-$ROOT/../plugin-video-plexkodiconnect-movies}
 PKC_TVSHOWS=${PKC_TVSHOWS:-$ROOT/../plugin-video-plexkodiconnect-tvshows}
 FONTS=${FONTS:-$ROOT/../kodi-font-nightcity}
+JELLYBEAR=${JELLYBEAR:-$ROOT/../jellybear}
 BRANCH=${BRANCH:-release}
 NIGHTCITY_BRANCH=${NIGHTCITY_BRANCH:-main}
 FONTS_BRANCH=${FONTS_BRANCH:-main}
+JELLYBEAR_BRANCH=${JELLYBEAR_BRANCH:-main}
 IMAGE=kodi-repo-build
 # Not .build or venv: the build.py of the add-ons skip folders with these names
 BUILD=$ROOT/_release
@@ -45,7 +47,7 @@ PKC_HELPER_EXCLUDE=".gitignore"
 
 CONFUSE_ADDON=skins/confuse/addon.xml
 if [ $# -eq 0 ]; then
-    set -- jellyfin jellycon nightcity tmdbhelper pkc pkcmovies pkctvshows
+    set -- jellyfin jellycon nightcity tmdbhelper pkc pkcmovies pkctvshows jellybear
     if git -C "$NIGHTCITY" cat-file -e "$NIGHTCITY_BRANCH:$CONFUSE_ADDON" 2>/dev/null; then
         set -- "$@" confuse
     fi
@@ -72,7 +74,8 @@ for name in "$@"; do
         pkcmovies) source=$PKC_MOVIES branch=$BRANCH id=plugin.video.plexkodiconnect.movies exclude=$PKC_HELPER_EXCLUDE ;;
         pkctvshows) source=$PKC_TVSHOWS branch=$BRANCH id=plugin.video.plexkodiconnect.tvshows exclude=$PKC_HELPER_EXCLUDE ;;
         fonts) source=$FONTS branch=$FONTS_BRANCH ;;
-        *) echo "unknown add-on: $name (jellyfin, jellycon, nightcity, confuse, tmdbhelper, pkc, pkcmovies, pkctvshows or fonts)" >&2; exit 1 ;;
+        jellybear) source=$JELLYBEAR branch=$JELLYBEAR_BRANCH ;;
+        *) echo "unknown add-on: $name (jellyfin, jellycon, nightcity, confuse, tmdbhelper, pkc, pkcmovies, pkctvshows, fonts or jellybear)" >&2; exit 1 ;;
     esac
     commit=$(git -C "$source" rev-parse --verify --quiet "$branch^{commit}") || {
         echo "$source: no branch $branch" >&2
@@ -123,6 +126,9 @@ docker run --rm $run_as -v "$ROOT:/repo$mount" -w /repo "$IMAGE" sh -ec '
         elif [ "$dir" = _release/confuse/ ]; then
             # the overlay of the skin: tools/build.py --skin NAME OUT_DIR
             python "$dir/tools/build.py" --skin confuse _release/out >/dev/null
+        elif [ "$dir" = _release/jellybear/ ]; then
+            # Jellybear: tools/build_zip.py --out OUT_DIR
+            python "$dir/tools/build_zip.py" --out _release/out >/dev/null
         elif [ "$dir" = _release/fonts/ ]; then
             # the font add-ons, one per region: tools/build.py OUT_DIR (takes a while)
             python "$dir/tools/build.py" _release/out >/dev/null
@@ -151,7 +157,8 @@ git -C "$ROOT" log -1 --format='Committed %h: %s'
 # What changed in a release, one "- " line each: a skin's news of the version (its addon.xml,
 # one line per sentence); for a Jellyfin fork the changelog lines of release.yaml that its
 # previous release tag did not have yet (all of them for the first); for PlexKodiConnect and its
-# helper add-ons the news of the version in addon.xml as it is, headings included; for TMDb Helper, which
+# helper add-ons the news of the version in addon.xml as it is, headings included; for Jellybear
+# the lines of its news (it holds only the version's); for TMDb Helper, which
 # has no changelog of its own, the subjects of the fork's own commits since its previous
 # release tag (all of them for the first), without upstream's (from upstream/nexus) and the
 # release commits; for the fonts, which have no changelog either, the subjects of the commits
@@ -173,6 +180,10 @@ notes() { # name source commit [tag prefix]
         # the first block of <news>, without its "version ..." line
         git -C "$2" show "$3:addon.xml" | sed -n '/<news>/,/<\/news>/p' | sed '1s/.*<news>//' |
             sed -n '2,${/^ *$/q;p}' | sed 's/&lt;/</g; s/&gt;/>/g; s/&amp;/\&/g'
+    elif [ "$1" = jellybear ]; then
+        git -C "$2" show "$3:plugin.video.jellybear/addon.xml" | sed -n '/<news>/,/<\/news>/p' |
+            sed '1s/.*<news> *[0-9][0-9.]* - //; s/<\/news>.*//' | sed '/^ *$/d; s/^ *//; s/^/- /' |
+            sed 's/&lt;/</g; s/&gt;/>/g; s/&quot;/"/g; s/&apos;/'"'"'/g; s/&amp;/\&/g'
     elif [ "$1" = nightcity ] || [ "$1" = confuse ]; then
         addon_xml=addon.xml
         [ "$1" = nightcity ] || addon_xml=$CONFUSE_ADDON
@@ -207,6 +218,7 @@ echo "$added" | while read -r id version; do
         plugin.video.plexkodiconnect.movies) name=pkcmovies ;;
         plugin.video.plexkodiconnect.tvshows) name=pkctvshows ;;
         resource.font.nightcity.*) name=fonts ;;
+        plugin.video.jellybear) name=jellybear ;;
         *) continue ;;
     esac
     set -- $(echo "$sources" | grep "^$name ")

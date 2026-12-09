@@ -20,6 +20,17 @@ The font add-ons let Nightcity show text in scripts its own fonts lack, such
 as Chinese, Japanese and Korean. There is one per form of the Chinese
 characters; the skin settings offer to install the one picked.
 
+## Jellybear
+
+Jellybear is a Jellyfin add-on of its own, written from scratch for Kodi 21
+and 22. It syncs movies, shows, music videos and music into Kodi's own
+libraries, so every skin and widget shows them, and it runs next to Jellyfin
+for Kodi and JellyCon without touching their titles.
+
+| Add-on | Id | Source |
+|---|---|---|
+| Jellybear | `plugin.video.jellybear` | https://github.com/twiebe/jellybear (branch `main`) |
+
 ## Maintained forks
 
 Each fork follows its upstream and adds what daily use asks for: settings
@@ -86,7 +97,7 @@ they follow upstream releases, and the fixes are reapplied on top of each one.
 1. Settings > File manager > Add source: `https://twiebe.github.io/kodi-repo/`
 2. Add-ons > Install from zip file > that source > `repository.twiebe-<version>.zip`
 3. Add-ons > Install from repository > twiebe Repository > Video add-ons >
-   Jellyfin, JellyCon, PlexKodiConnect or TMDb Helper > Install, or Look and
+   Jellybear, Jellyfin, JellyCon, PlexKodiConnect or TMDb Helper > Install, or Look and
    feel > Skin > Nightcity or Confuse > Install
 
 If the upstream add-on is installed, Kodi asks whether to replace it, answer
@@ -109,14 +120,16 @@ are: merging upstream into them is a release of its own, with a new version.
 1. Raise the version in `release.yaml` on the `release` branch of a
    Jellyfin fork, in `addon.xml` on the `release` branch of TMDb Helper,
    PlexKodiConnect or its helper add-ons (with the news of the version on
-   top of `<news>` and `changelog.txt`), or in `addon.xml` or
-   `skins/confuse/addon.xml` on the `main` branch of the skins, and push the
-   branch.
+   top of `<news>` and `changelog.txt`), in `addon.xml` or
+   `skins/confuse/addon.xml` on the `main` branch of the skins, or in
+   `plugin.video.jellybear/addon.xml` on the `main` branch of Jellybear, and
+   push the branch.
 2. Run `make release` (all), `make release-jellyfin-kodi`,
    `make release-jellycon`, `make release-nightcity`, `make release-confuse`,
-   `make release-tmdbhelper` or `make release-plexkodiconnect`, which call
+   `make release-tmdbhelper`, `make release-plexkodiconnect` or
+   `make release-jellybear`, which call
 
-       tools/release.sh [jellyfin] [jellycon] [nightcity] [confuse] [tmdbhelper] [pkc] [pkcmovies] [pkctvshows]
+       tools/release.sh [jellyfin] [jellycon] [nightcity] [confuse] [tmdbhelper] [pkc] [pkcmovies] [pkctvshows] [jellybear]
 
    Nightcity and Confuse are released on their own: `nightcity` builds only
    Nightcity. `make release` (all) includes Confuse once the branch of the skins
@@ -124,10 +137,10 @@ are: merging upstream into them is a release of its own, with a new version.
    `confuse-v<version>`, as it shares its source repository with Nightcity.
 
    It builds the add-ons from the `release` branches of the forks and the
-   `main` branch of the skins, which it expects next to this repository
+   `main` branch of the skins and of Jellybear, which it expects next to this repository
    (override with `JELLYFIN_KODI=<path>`, `JELLYCON=<path>`,
-   `NIGHTCITY=<path>`, `TMDBHELPER=<path>`, `PKC=<path>`, `PKC_MOVIES=<path>`
-   and `PKC_TVSHOWS=<path>`), and commits the result. TMDb Helper,
+   `NIGHTCITY=<path>`, `TMDBHELPER=<path>`, `PKC=<path>`, `PKC_MOVIES=<path>`,
+   `PKC_TVSHOWS=<path>` and `JELLYBEAR=<path>`), and commits the result. TMDb Helper,
    PlexKodiConnect and its helper add-ons have no build script: their zip is
    the branch as it is, without the GitHub and contributor files (and
    `icon.xcf`, PlexKodiConnect's tests). It tags each released add-on in its
