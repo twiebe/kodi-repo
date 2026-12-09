@@ -1,8 +1,11 @@
 # Kodi repository by Thomas Wiebe
 
-The official home of the **Nightcity** and **Confuse** skins, and of
+The official home of the **Nightcity** and **Confuse** skins, the **Jellybear**
+add-on for Jellyfin, and of
 maintained forks of great add-ons that get some additional love: tuned for
 usability, performance and stability, and kept up with upstream releases.
+
+<p align="center"><a href="https://github.com/sponsors/twiebe"><img src="https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub"></a> <a href="https://ko-fi.com/thomaswiebe"><img src="https://img.shields.io/badge/Support-Ko--fi-ff5e5b?logo=kofi&logoColor=white" alt="Support on Ko-fi"></a></p>
 
 ## Skins
 
@@ -107,6 +110,13 @@ otherwise the settings and the login are lost.
 Kodi updates an add-on only from the repository it was installed from, so
 after this step updates come from this repository. The Jellyfin repository
 and PlexKodiConnect's own repository can stay installed.
+
+## Support
+
+Everything here is free, and it will stay that way. If the skins, Jellybear or the forks
+make your evenings with Kodi a little better, you can say thanks on
+[GitHub Sponsors](https://github.com/sponsors/twiebe) or with a coffee on
+[Ko-fi](https://ko-fi.com/thomaswiebe). Every bit helps keep it going.
 
 ## Upstream
 
