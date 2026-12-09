@@ -1,5 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <addons>
+  <addon id="plugin.video.jellybear" name="Jellybear" version="0.3.3" provider-name="Jellybear">
+    <requires>
+      <import addon="xbmc.python" version="3.0.1" />
+      <import addon="script.module.requests" />
+      <import addon="script.module.websocket" />
+    </requires>
+    <extension point="xbmc.python.pluginsource" library="default.py">
+      <provides>video audio</provides>
+      <medialibraryscanpath content="tvshows">show/</medialibraryscanpath>
+    </extension>
+    <extension point="xbmc.service" library="service.py" start="login" />
+    <extension point="kodi.context.item">
+      <menu id="kodi.core.main">
+        <item library="context.py">
+          <label>32190</label>
+          <visible>[String.StartsWith(ListItem.FileNameAndPath,plugin://plugin.video.jellybear/) | String.StartsWith(ListItem.Path,plugin://plugin.video.jellybear/)] + [String.IsEqual(ListItem.DBTYPE,movie) | String.IsEqual(ListItem.DBTYPE,tvshow) | String.IsEqual(ListItem.DBTYPE,season) | String.IsEqual(ListItem.DBTYPE,episode) | String.IsEqual(ListItem.DBTYPE,musicvideo)] + !String.IsEmpty(ListItem.DBID)</visible>
+        </item>
+      </menu>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+      <summary lang="en_GB">Jellyfin libraries in Kodi's library and as folders</summary>
+      <summary lang="de_DE">Jellyfin-Bibliotheken in Kodis Bibliothek und als Ordner</summary>
+      <description lang="en_GB">Syncs the movies, shows, music videos and music of one or more Jellyfin servers and users into the Kodi library, with watched state and playback progress kept in step. Libraries set to Browse and the server's playlists open as folders, without writing to the Kodi library.</description>
+      <description lang="de_DE">Synchronisiert die Filme, Serien, Musikvideos und Musik von einem oder mehreren Jellyfin-Servern und Benutzern in die Kodi-Bibliothek, mit abgeglichenem Gesehen-Status und Wiedergabefortschritt. Bibliotheken auf Durchsuchen und die Playlists des Servers öffnen sich als Ordner, ohne in die Kodi-Bibliothek zu schreiben.</description>
+      <news>0.3.3 - Sync: What you watched on other devices while Kodi was off is marked watched as soon as Kodi starts, with resume points too, so you no longer refresh episodes one by one.
+Browse: A folder comes whole, without a "More …" row, so the skin's own jump and sort reach every title.
+Sign-in: An account the server admin disabled and enabled again works again at your next click, not minutes later.
+Playback: Blu-ray rips play as they are, with their DTS sound; the server no longer converts every file above 8 Mbit/s. A new setting, Maximum bitrate, sets a limit for slow connections.</news>
+      <platform>all</platform>
+      <license>GPL-3.0-or-later</license>
+      <assets>
+        <icon>icon.png</icon>
+      </assets>
+      <path>plugin.video.jellybear/plugin.video.jellybear-0.3.3.zip</path>
+    </extension>
+  </addon>
   <addon id="plugin.video.jellycon" name="JellyCon" version="1:1.1.0-2+py3" provider-name="Jellyfin Contributors">
     <requires>
       <import addon="xbmc.python" version="3.0.0" />
