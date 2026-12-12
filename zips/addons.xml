@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <addons>
-  <addon id="plugin.video.jellybear" name="Jellybear" version="0.4.2" provider-name="Jellybear">
+  <addon id="plugin.video.jellybear" name="Jellybear" version="0.4.3" provider-name="Jellybear">
     <requires>
       <import addon="xbmc.python" version="3.0.1" />
       <import addon="script.module.requests" />
@@ -24,13 +24,13 @@
       <summary lang="de_DE">Jellyfin-Bibliotheken in Kodis Bibliothek und als Ordner</summary>
       <description lang="en_GB">Syncs the movies, shows, music videos and music of one or more Jellyfin servers and users into the Kodi library, with watched state and playback progress kept in step. Libraries set to Browse and the server's playlists open as folders, without writing to the Kodi library.</description>
       <description lang="de_DE">Synchronisiert die Filme, Serien, Musikvideos und Musik von einem oder mehreren Jellyfin-Servern und Benutzern in die Kodi-Bibliothek, mit abgeglichenem Gesehen-Status und Wiedergabefortschritt. Bibliotheken auf Durchsuchen und die Playlists des Servers öffnen sich als Ordner, ohne in die Kodi-Bibliothek zu schreiben.</description>
-      <news>0.4.2 - Browse: No more extra lines. Folders and playlists now show only your titles: the "Play all" line at the top and the "Nothing here" line in empty folders are gone. To play a whole playlist, use Kodi's own "Play from here" on its first title. An empty folder, or a filter that matches nothing, now simply shows as empty, and your skin decides how that looks. Press Back to leave a filter that matches nothing.</news>
+      <news>0.4.3 - Browse: Playlists follow your libraries. When you turn your music library off, its playlists no longer show up under Playlists, and the same goes for video. A library counts as soon as it is on, synced or browsed.</news>
       <platform>all</platform>
       <license>GPL-3.0-or-later</license>
       <assets>
         <icon>icon.png</icon>
       </assets>
-      <path>plugin.video.jellybear/plugin.video.jellybear-0.4.2.zip</path>
+      <path>plugin.video.jellybear/plugin.video.jellybear-0.4.3.zip</path>
     </extension>
   </addon>
   <addon id="plugin.video.jellycon" name="JellyCon" version="1:1.1.0-2+py3" provider-name="Jellyfin Contributors">
