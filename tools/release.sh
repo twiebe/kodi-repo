@@ -19,6 +19,9 @@
 # PKC_MOVIES=/path, PKC_TVSHOWS=/path, FONTS=/path and JELLYBEAR=/path.
 # BRANCH picks another branch of the forks, NIGHTCITY_BRANCH another one of
 # the skin, FONTS_BRANCH another one of the fonts, JELLYBEAR_BRANCH another one of Jellybear.
+# TMDb Helper and the fonts keep no news of their own: their tag notes are written by hand, in a
+# file named by NOTES_TMDBHELPER or NOTES_FONTS (one "- " line each, like a skin's news). Without
+# it the release stops before building and prints a draft from the commits to start from.
 # Needs git, tar and Docker; the Python part runs in a container.
 set -eu
 
@@ -64,6 +67,48 @@ fi
 rm -rf "$BUILD"
 mkdir -p "$BUILD/out"
 
+# The file of hand-written notes for an add-on, from NOTES_<NAME>
+notes_file() { # name
+    eval "printf '%s' \"\${NOTES_$(echo "$1" | tr a-z A-Z):-}\""
+}
+
+# A draft of the notes from the commits, for the add-ons without news of their own: for the fonts
+# the subjects since the region's previous release tag, without their type; for TMDb Helper the
+# subjects of the fork's own commits (without upstream's, from upstream/nexus, and the release
+# commits) that its previous release did not have, the upstream version when it moved on, and
+# what the previous release had and this one drops. The release branch is rebuilt on every new
+# upstream version, so the previous release tag is found by name, not in the branch's history.
+draft() { # name source commit [tag prefix]
+    src=$2
+    if [ "$1" = fonts ]; then
+        before=$(git -C "$src" describe --tags --match "$4v*" --abbrev=0 "$3^" 2>/dev/null || true)
+        git -C "$src" log --no-merges --reverse --format=%s "$3" ${before:+--not "$before"} |
+            sed 's/^[a-z]*\(([^)]*)\)\{0,1\}!\{0,1\}: //' | sed 's/^/- /'
+        return
+    fi
+    own() { # commit: the fork's own commit subjects up to it
+        # upstream does not tag every release (6.21.1 to 6.21.3 were not): where the fork leaves
+        # upstream's branch, else its last tag
+        base=$(git -C "$src" merge-base "$1" upstream/nexus 2>/dev/null ||
+            git -C "$src" describe --tags --match 'v*' --exclude 'v*-*' --abbrev=0 "$1")
+        git -C "$src" log --no-merges --reverse --format=%s "$1" --not "$base" |
+            sed 's/^:[a-z0-9_+-]*: //' | grep -v '^Release fork version' | grep -v '^version bump$' || true
+    }
+    upstream() { # commit: the upstream version it is built on
+        git -C "$src" describe --tags --match 'v*' --exclude 'v*-*' --abbrev=0 "$1" 2>/dev/null | sed 's/^v//'
+    }
+    before=$(git -C "$src" tag -l 'v*-*' --sort=-version:refname --no-contains "$3" | head -1)
+    own "$3" >"$BUILD/draft.now"
+    if [ -z "$before" ]; then
+        sed 's/^/- /' "$BUILD/draft.now"
+        return
+    fi
+    own "$before" >"$BUILD/draft.before"
+    [ "$(upstream "$3")" = "$(upstream "$before")" ] || echo "- Update to upstream $(upstream "$3")"
+    grep -vxF -f "$BUILD/draft.before" "$BUILD/draft.now" | sed 's/^/- /' || true
+    grep -vxF -f "$BUILD/draft.now" "$BUILD/draft.before" | sed 's/^/- Dropped: /' || true
+}
+
 for name in "$@"; do
     case $name in
         jellyfin) source=$JELLYFIN_KODI branch=$BRANCH ;;
@@ -90,6 +135,16 @@ for name in "$@"; do
         echo "warning: $name $branch differs from origin/$branch (as of the last fetch), push it" >&2
     fi
     echo "$name: $branch at $(git -C "$source" log -1 --format='%h %s' "$commit")"
+    case $name in tmdbhelper|fonts)
+        file=$(notes_file "$name")
+        if [ -z "$file" ] || [ ! -s "$file" ]; then
+            prefix=
+            [ "$name" != fonts ] || prefix=jp-
+            echo "$name: write its release notes and pass them as NOTES_$(echo "$name" | tr a-z A-Z)=FILE; a draft from the commits:" >&2
+            draft "$name" "$source" "$commit" "$prefix" | sed 's/^/    /' >&2
+            exit 1
+        fi ;;
+    esac
     echo "$name $source $commit" >>"$BUILD/sources"
     case $name in tmdbhelper|pkc|pkcmovies|pkctvshows)
         # no build script: zipped as it is, straight into out/ (no folder of its own, so the
@@ -154,28 +209,15 @@ git -C "$ROOT" add -A
 git -C "$ROOT" commit -q -m "Release $(echo "$added" | paste -sd ',' - | sed 's/,/, /g')"
 git -C "$ROOT" log -1 --format='Committed %h: %s'
 
-# What changed in a release, one "- " line each: a skin's news of the version (its addon.xml,
-# one line per paragraph); for a Jellyfin fork the changelog lines of release.yaml that its
-# previous release tag did not have yet (all of them for the first); for PlexKodiConnect and its
-# helper add-ons the news of the version in addon.xml as it is, headings included; for Jellybear
-# the lines of its news (it holds only the version's); for TMDb Helper, which
-# has no changelog of its own, the subjects of the fork's own commits since its previous
-# release tag (all of them for the first), without upstream's (from upstream/nexus) and the
-# release commits; for the fonts, which have no changelog either, the subjects of the commits
-# since the region's previous release tag (all of them for the first), without their type
+# What changed in a release, one "- " line each: for TMDb Helper and the fonts the hand-written
+# notes of NOTES_<NAME>; a skin's news of the version (its addon.xml, one line per paragraph); for
+# a Jellyfin fork the changelog lines of release.yaml that its previous release tag did not have
+# yet (all of them for the first); for PlexKodiConnect and its helper add-ons the news of the
+# version in addon.xml as it is, headings included; for Jellybear the lines of its news (it holds
+# only the version's)
 notes() { # name source commit [tag prefix]
-    if [ "$1" = fonts ]; then
-        before=$(git -C "$2" describe --tags --match "$4v*" --abbrev=0 "$3^" 2>/dev/null || true)
-        git -C "$2" log --no-merges --reverse --format=%s "$3" ${before:+--not "$before"} |
-            sed 's/^[a-z]*\(([^)]*)\)\{0,1\}!\{0,1\}: //' | sed 's/^/- /'
-    elif [ "$1" = tmdbhelper ]; then
-        # upstream does not tag every release (6.21.1 to 6.21.3 were not): where the fork leaves
-        # upstream's branch, else its last tag
-        base=$(git -C "$2" merge-base "$3" upstream/nexus 2>/dev/null ||
-            git -C "$2" describe --tags --match 'v*' --exclude 'v*-*' --abbrev=0 "$3")
-        before=$(git -C "$2" describe --tags --match 'v*-*' --abbrev=0 "$3^" 2>/dev/null || true)
-        git -C "$2" log --no-merges --reverse --format=%s "$3" --not "$base" $before |
-            sed 's/^:[a-z0-9_+-]*: //' | grep -v '^Release fork version' | sed 's/^/- /'
+    if [ "$1" = fonts ] || [ "$1" = tmdbhelper ]; then
+        cat "$(notes_file "$1")"
     elif [ "$1" = pkc ] || [ "$1" = pkcmovies ] || [ "$1" = pkctvshows ]; then
         # the first block of <news>, without its "version ..." line
         git -C "$2" show "$3:addon.xml" | sed -n '/<news>/,/<\/news>/p' | sed '1s/.*<news>//' |
