@@ -223,7 +223,8 @@ notes() { # name source commit [tag prefix]
         git -C "$2" show "$3:addon.xml" | sed -n '/<news>/,/<\/news>/p' | sed '1s/.*<news>//' |
             sed -n '2,${/^ *$/q;p}' | sed 's/&lt;/</g; s/&gt;/>/g; s/&amp;/\&/g'
     elif [ "$1" = jellybear ]; then
-        git -C "$2" show "$3:plugin.video.jellybear/addon.xml" | sed -n '/<news>/,/<\/news>/p' |
+        # (a news of one line opens and closes on it: a sed range would run on to the end)
+        git -C "$2" show "$3:plugin.video.jellybear/addon.xml" | awk '/<news>/ { on = 1 } on { print } /<\/news>/ { exit }' |
             sed '1s/.*<news> *[0-9][0-9.]* - //; s/<\/news>.*//' | sed '/^ *$/d; s/^ *//; s/^/- /' |
             sed 's/&lt;/</g; s/&gt;/>/g; s/&quot;/"/g; s/&apos;/'"'"'/g; s/&amp;/\&/g'
     elif [ "$1" = nightcity ] || [ "$1" = confuse ]; then

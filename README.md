@@ -20,8 +20,9 @@ Helper build they are made for.
 | Nightcity fonts for all languages | `resource.font.nightcity.jp`, `.sc`, `.tc` | https://github.com/twiebe/kodi-font-nightcity (branch `main`) |
 
 The font add-ons let Nightcity show text in scripts its own fonts lack, such
-as Chinese, Japanese and Korean. There is one per form of the Chinese
-characters; the skin settings offer to install the one picked.
+as Chinese, Japanese, Korean, Arabic, Hebrew and Thai. There is one per form
+of the Chinese characters: the Japanese one comes with Nightcity, the skin
+settings offer to install another.
 
 ## Jellybear
 
