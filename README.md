@@ -166,3 +166,8 @@ and zips the repository add-on from `repository.twiebe/`. A version that is
 already published is skipped: Kodi only updates to a higher version, so
 every change needs a new one. The same goes for the repository add-on, raise
 its version in `repository.twiebe/addon.xml` when changing it.
+
+A replaced zip stays downloadable for 14 days, so a Kodi that has not
+refreshed its copy of the index yet still finds the file it asks for. Of the
+font add-ons, about 42 MB each, only the version before stays. The index names
+the newest versions only; `zips/replaced.json` keeps the days.
