@@ -1088,6 +1088,31 @@ version 2.0.1
       <path>resource.font.nightcity.tc/resource.font.nightcity.tc-0.1.3.zip</path>
     </extension>
   </addon>
+  <addon id="script.ha.remote" name="Home Assistant Remote" version="0.3.0" provider-name="twiebe">
+    <requires>
+      <import addon="xbmc.python" version="3.0.1" />
+    </requires>
+    <extension point="xbmc.python.script" library="default.py">
+      <provides>executable</provides>
+    </extension>
+    <extension point="xbmc.service" library="service.py" />
+    <extension point="xbmc.addon.metadata">
+      <summary lang="en_GB">Switch the remote between Kodi and Home Assistant</summary>
+      <summary lang="de_DE">Die Fernbedienung zwischen Kodi und Home Assistant umschalten</summary>
+      <description lang="en_GB">One key hands the remote over to Home Assistant, the same key brings it back to Kodi. In between every key goes to Home Assistant, where the Kodi Home Assistant Remote integration decides what it does, in as many layers as you like.</description>
+      <description lang="de_DE">Eine Taste übergibt die Fernbedienung an Home Assistant, dieselbe Taste holt sie zurück zu Kodi. Dazwischen geht jede Taste an Home Assistant. Was sie dort tut, legt die Integration Kodi Home Assistant Remote fest, auf beliebig vielen Layern.</description>
+      <news>0.3.0 - Everywhere: The first release. Home Assistant Remote lets one key of your remote switch between Kodi and Home Assistant. While Home Assistant has the remote, your keys can control lights, the receiver or scenes, and Kodi leaves them alone. The same key brings the remote back.
+Setup: Learn the key in the add-on's settings, then decide in Home Assistant what each key does. That takes the Kodi Home Assistant Remote integration, which comes with a graphical editor and as many layers as you like.
+Player: See who has the remote. A small label shows the active layer, also while a video is playing. If Home Assistant does not answer, the remote goes back to Kodi by itself.</news>
+      <platform>all</platform>
+      <license>GPL-3.0-or-later</license>
+      <source>https://github.com/twiebe/kodi-ha-remote</source>
+      <assets>
+        <icon>icon.png</icon>
+      </assets>
+      <path>script.ha.remote/script.ha.remote-0.3.0.zip</path>
+    </extension>
+  </addon>
   <addon id="skin.confuse" name="Confuse" version="0.1.17" provider-name="twiebe">
     <requires>
       <import addon="xbmc.gui" version="5.17.0" />
