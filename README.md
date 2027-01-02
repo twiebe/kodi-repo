@@ -1,7 +1,7 @@
 # Kodi repository by Thomas Wiebe
 
 The official home of the **Nightcity** and **Confuse** skins, the **Jellybear**
-add-on for Jellyfin, and of maintained forks of great add-ons that get some
+add-on for Jellyfin, the **Home Assistant Remote**, and of maintained forks of great add-ons that get some
 additional love: tuned for usability, performance and stability, and kept up
 with upstream releases.
 
@@ -34,6 +34,18 @@ for Kodi and JellyCon without touching their titles.
 | Add-on | Id | Source |
 |---|---|---|
 | Jellybear | `plugin.video.jellybear` | https://github.com/twiebe/jellybear (branch `main`) |
+
+## Home Assistant Remote
+
+One key of your remote hands it over from Kodi to Home Assistant, the same key
+brings it back. What the keys do in between is set up in Home Assistant, in a
+graphical editor. It needs Kodi 21 or later and the integration
+[Kodi Home Assistant Remote](https://github.com/twiebe/ha-kodi-ha-remote) in
+Home Assistant.
+
+| Add-on | Id | Source |
+|---|---|---|
+| Home Assistant Remote | `script.ha.remote` | https://github.com/twiebe/kodi-ha-remote (branch `main`) |
 
 ## Maintained forks
 
@@ -101,8 +113,9 @@ they follow upstream releases, and the fixes are reapplied on top of each one.
 1. Settings > File manager > Add source: `https://twiebe.github.io/kodi-repo/`
 2. Add-ons > Install from zip file > that source > `repository.twiebe-<version>.zip`
 3. Add-ons > Install from repository > twiebe Repository > Video add-ons >
-   Jellybear, Jellyfin, JellyCon, PlexKodiConnect or TMDb Helper > Install, or Look and
-   feel > Skin > Nightcity or Confuse > Install
+   Jellybear, Jellyfin, JellyCon, PlexKodiConnect or TMDb Helper > Install, Look and
+   feel > Skin > Nightcity or Confuse > Install, or Program add-ons > Home Assistant
+   Remote > Install
 
 If the upstream add-on is installed, Kodi asks whether to replace it, answer
 Yes. When it then asks whether to remove the add-on's data, answer **No**,
@@ -132,15 +145,16 @@ are: merging upstream into them is a release of its own, with a new version.
    Jellyfin fork, in `addon.xml` on the `release` branch of TMDb Helper,
    PlexKodiConnect or its helper add-ons (with the news of the version on
    top of `<news>` and `changelog.txt`), in `addon.xml` or
-   `skins/confuse/addon.xml` on the `main` branch of the skins, or in
-   `plugin.video.jellybear/addon.xml` on the `main` branch of Jellybear, and
-   push the branch.
+   `skins/confuse/addon.xml` on the `main` branch of the skins, in
+   `plugin.video.jellybear/addon.xml` on the `main` branch of Jellybear, or in
+   `script.ha.remote/addon.xml` on the `main` branch of the Home Assistant
+   Remote, and push the branch.
 2. Run `make release` (all), `make release-jellyfin-kodi`,
    `make release-jellycon`, `make release-nightcity`, `make release-confuse`,
-   `make release-tmdbhelper`, `make release-plexkodiconnect` or
-   `make release-jellybear`, which call
+   `make release-tmdbhelper`, `make release-plexkodiconnect`,
+   `make release-jellybear` or `make release-haremote`, which call
 
-       tools/release.sh [jellyfin] [jellycon] [nightcity] [confuse] [tmdbhelper] [pkc] [pkcmovies] [pkctvshows] [jellybear]
+       tools/release.sh [jellyfin] [jellycon] [nightcity] [confuse] [tmdbhelper] [pkc] [pkcmovies] [pkctvshows] [jellybear] [haremote]
 
    Nightcity and Confuse are released on their own: `nightcity` builds only
    Nightcity. `make release` (all) includes Confuse once the branch of the skins
@@ -148,10 +162,10 @@ are: merging upstream into them is a release of its own, with a new version.
    `confuse-v<version>`, as it shares its source repository with Nightcity.
 
    It builds the add-ons from the `release` branches of the forks and the
-   `main` branch of the skins and of Jellybear, which it expects next to this repository
+   `main` branch of the skins, of Jellybear and of the Home Assistant Remote, which it expects next to this repository
    (override with `JELLYFIN_KODI=<path>`, `JELLYCON=<path>`,
    `NIGHTCITY=<path>`, `TMDBHELPER=<path>`, `PKC=<path>`, `PKC_MOVIES=<path>`,
-   `PKC_TVSHOWS=<path>` and `JELLYBEAR=<path>`), and commits the result. TMDb Helper,
+   `PKC_TVSHOWS=<path>`, `JELLYBEAR=<path>` and `HAREMOTE=<path>`), and commits the result. TMDb Helper,
    PlexKodiConnect and its helper add-ons have no build script: their zip is
    the branch as it is, without the GitHub and contributor files (and
    `icon.xcf`, PlexKodiConnect's tests). It tags each released add-on in its

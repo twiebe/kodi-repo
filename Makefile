@@ -1,7 +1,7 @@
 # Build add-ons from the release branches of the forks and the main branch
 # of the skins and commit them, see tools/release.sh for the options
 # (JELLYFIN_KODI, JELLYCON, NIGHTCITY, TMDBHELPER, PKC, PKC_MOVIES, PKC_TVSHOWS,
-# JELLYBEAR, BRANCH, NIGHTCITY_BRANCH, JELLYBEAR_BRANCH).
+# JELLYBEAR, HAREMOTE, BRANCH, NIGHTCITY_BRANCH, JELLYBEAR_BRANCH).
 
 JELLYFIN_KODI ?= ../jellyfin-kodi
 JELLYCON ?= ../jellycon
@@ -11,10 +11,11 @@ PKC ?= ../plexkodiconnect
 PKC_MOVIES ?= ../plugin-video-plexkodiconnect-movies
 PKC_TVSHOWS ?= ../plugin-video-plexkodiconnect-tvshows
 JELLYBEAR ?= ../jellybear
-export JELLYFIN_KODI JELLYCON NIGHTCITY TMDBHELPER PKC PKC_MOVIES PKC_TVSHOWS JELLYBEAR
+HAREMOTE ?= ../kodi-ha-remote
+export JELLYFIN_KODI JELLYCON NIGHTCITY TMDBHELPER PKC PKC_MOVIES PKC_TVSHOWS JELLYBEAR HAREMOTE
 
 .PHONY: release release-jellyfin-kodi release-jellycon release-nightcity release-confuse release-tmdbhelper
-.PHONY: release-plexkodiconnect release-jellybear
+.PHONY: release-plexkodiconnect release-jellybear release-haremote
 .PHONY: sync-master sync-master-jellyfin-kodi sync-master-jellycon
 
 release:
@@ -41,6 +42,9 @@ release-plexkodiconnect:
 
 release-jellybear:
 	tools/release.sh jellybear
+
+release-haremote:
+	tools/release.sh haremote
 
 # Fast-forward master of the forks to upstream master, locally and on
 # GitHub. Fails without changing anything if a master has own commits.

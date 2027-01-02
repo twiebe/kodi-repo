@@ -1,12 +1,12 @@
 #!/bin/sh
 # Build the add-ons from the release branch of their forks, the skins from the
 # main branch of the skin repository, the font add-ons from the main branch
-# of the font repository and Jellybear from its main branch, add them to the repository, then
+# of the font repository, Jellybear and the Home Assistant Remote from their main branch, add them to the repository, then
 # commit and tag each released add-on in its source repository (annotated, with
 # what changed). Pushing the commit and the tags is left to you.
 #
 #   tools/release.sh [jellyfin] [jellycon] [nightcity] [confuse] [tmdbhelper] [pkc] [pkcmovies] [pkctvshows]
-#                    [fonts] [jellybear]                                              (default: all)
+#                    [fonts] [jellybear] [haremote]                                   (default: all)
 #
 # Each name builds only that add-on: nightcity and confuse share a source but are
 # released on their own. Without a name confuse is part of all as soon as the branch
@@ -16,9 +16,10 @@
 #
 # The sources are expected next to this repository, override with
 # JELLYFIN_KODI=/path, JELLYCON=/path, NIGHTCITY=/path, TMDBHELPER=/path, PKC=/path,
-# PKC_MOVIES=/path, PKC_TVSHOWS=/path, FONTS=/path and JELLYBEAR=/path.
+# PKC_MOVIES=/path, PKC_TVSHOWS=/path, FONTS=/path, JELLYBEAR=/path and HAREMOTE=/path.
 # BRANCH picks another branch of the forks, NIGHTCITY_BRANCH another one of
-# the skin, FONTS_BRANCH another one of the fonts, JELLYBEAR_BRANCH another one of Jellybear.
+# the skin, FONTS_BRANCH another one of the fonts, JELLYBEAR_BRANCH another one of Jellybear,
+# HAREMOTE_BRANCH another one of the Home Assistant Remote.
 # TMDb Helper and the fonts keep no news of their own: their tag notes are written by hand, in a
 # file named by NOTES_TMDBHELPER or NOTES_FONTS (one "- " line each, like a skin's news). Without
 # it the release stops before building and prints a draft from the commits to start from.
@@ -35,10 +36,12 @@ PKC_MOVIES=${PKC_MOVIES:-$ROOT/../plugin-video-plexkodiconnect-movies}
 PKC_TVSHOWS=${PKC_TVSHOWS:-$ROOT/../plugin-video-plexkodiconnect-tvshows}
 FONTS=${FONTS:-$ROOT/../kodi-font-nightcity}
 JELLYBEAR=${JELLYBEAR:-$ROOT/../jellybear}
+HAREMOTE=${HAREMOTE:-$ROOT/../kodi-ha-remote}
 BRANCH=${BRANCH:-release}
 NIGHTCITY_BRANCH=${NIGHTCITY_BRANCH:-main}
 FONTS_BRANCH=${FONTS_BRANCH:-main}
 JELLYBEAR_BRANCH=${JELLYBEAR_BRANCH:-main}
+HAREMOTE_BRANCH=${HAREMOTE_BRANCH:-main}
 IMAGE=kodi-repo-build
 # Not .build or venv: the build.py of the add-ons skip folders with these names
 BUILD=$ROOT/_release
@@ -50,7 +53,7 @@ PKC_HELPER_EXCLUDE=".gitignore"
 
 CONFUSE_ADDON=skins/confuse/addon.xml
 if [ $# -eq 0 ]; then
-    set -- jellyfin jellycon nightcity tmdbhelper pkc pkcmovies pkctvshows jellybear
+    set -- jellyfin jellycon nightcity tmdbhelper pkc pkcmovies pkctvshows jellybear haremote
     if git -C "$NIGHTCITY" cat-file -e "$NIGHTCITY_BRANCH:$CONFUSE_ADDON" 2>/dev/null; then
         set -- "$@" confuse
     fi
@@ -120,7 +123,8 @@ for name in "$@"; do
         pkctvshows) source=$PKC_TVSHOWS branch=$BRANCH id=plugin.video.plexkodiconnect.tvshows exclude=$PKC_HELPER_EXCLUDE ;;
         fonts) source=$FONTS branch=$FONTS_BRANCH ;;
         jellybear) source=$JELLYBEAR branch=$JELLYBEAR_BRANCH ;;
-        *) echo "unknown add-on: $name (jellyfin, jellycon, nightcity, confuse, tmdbhelper, pkc, pkcmovies, pkctvshows, fonts or jellybear)" >&2; exit 1 ;;
+        haremote) source=$HAREMOTE branch=$HAREMOTE_BRANCH ;;
+        *) echo "unknown add-on: $name (jellyfin, jellycon, nightcity, confuse, tmdbhelper, pkc, pkcmovies, pkctvshows, fonts, jellybear or haremote)" >&2; exit 1 ;;
     esac
     commit=$(git -C "$source" rev-parse --verify --quiet "$branch^{commit}") || {
         echo "$source: no branch $branch" >&2
@@ -181,8 +185,8 @@ docker run --rm $run_as -v "$ROOT:/repo$mount" -w /repo "$IMAGE" sh -ec '
         elif [ "$dir" = _release/confuse/ ]; then
             # the overlay of the skin: tools/build.py --skin NAME OUT_DIR
             python "$dir/tools/build.py" --skin confuse _release/out >/dev/null
-        elif [ "$dir" = _release/jellybear/ ]; then
-            # Jellybear: tools/build_zip.py --out OUT_DIR
+        elif [ "$dir" = _release/jellybear/ ] || [ "$dir" = _release/haremote/ ]; then
+            # Jellybear and the Home Assistant Remote: tools/build_zip.py --out OUT_DIR
             python "$dir/tools/build_zip.py" --out _release/out >/dev/null
         elif [ "$dir" = _release/fonts/ ]; then
             # the font add-ons, one per region: tools/build.py OUT_DIR (takes a while)
@@ -213,8 +217,8 @@ git -C "$ROOT" log -1 --format='Committed %h: %s'
 # notes of NOTES_<NAME>; a skin's news of the version (its addon.xml, one line per paragraph); for
 # a Jellyfin fork the changelog lines of release.yaml that its previous release tag did not have
 # yet (all of them for the first); for PlexKodiConnect and its helper add-ons the news of the
-# version in addon.xml as it is, headings included; for Jellybear the lines of its news (it holds
-# only the version's)
+# version in addon.xml as it is, headings included; for Jellybear and the Home Assistant Remote the
+# lines of their news (it holds only the version's)
 notes() { # name source commit [tag prefix]
     if [ "$1" = fonts ] || [ "$1" = tmdbhelper ]; then
         cat "$(notes_file "$1")"
@@ -222,9 +226,11 @@ notes() { # name source commit [tag prefix]
         # the first block of <news>, without its "version ..." line
         git -C "$2" show "$3:addon.xml" | sed -n '/<news>/,/<\/news>/p' | sed '1s/.*<news>//' |
             sed -n '2,${/^ *$/q;p}' | sed 's/&lt;/</g; s/&gt;/>/g; s/&amp;/\&/g'
-    elif [ "$1" = jellybear ]; then
+    elif [ "$1" = jellybear ] || [ "$1" = haremote ]; then
+        addon_xml=plugin.video.jellybear/addon.xml
+        [ "$1" = jellybear ] || addon_xml=script.ha.remote/addon.xml
         # (a news of one line opens and closes on it: a sed range would run on to the end)
-        git -C "$2" show "$3:plugin.video.jellybear/addon.xml" | awk '/<news>/ { on = 1 } on { print } /<\/news>/ { exit }' |
+        git -C "$2" show "$3:$addon_xml" | awk '/<news>/ { on = 1 } on { print } /<\/news>/ { exit }' |
             sed '1s/.*<news> *[0-9][0-9.]* - //; s/<\/news>.*//' | sed '/^ *$/d; s/^ *//; s/^/- /' |
             sed 's/&lt;/</g; s/&gt;/>/g; s/&quot;/"/g; s/&apos;/'"'"'/g; s/&amp;/\&/g'
     elif [ "$1" = nightcity ] || [ "$1" = confuse ]; then
@@ -262,6 +268,7 @@ echo "$added" | while read -r id version; do
         plugin.video.plexkodiconnect.tvshows) name=pkctvshows ;;
         resource.font.nightcity.*) name=fonts ;;
         plugin.video.jellybear) name=jellybear ;;
+        script.ha.remote) name=haremote ;;
         *) continue ;;
     esac
     set -- $(echo "$sources" | grep "^$name ")
